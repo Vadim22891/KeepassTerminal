@@ -46,6 +46,7 @@ A detailed guide in Ukrainian is in [INSTALL.md](INSTALL.md).
 - **Entry context menu → «Підключитися по SSH» (Connect via SSH)** connects to the host in the entry's URL field and adds the session to the sidebar.
   - Accepted: `ssh://host:port`, a bare `host` or `host:port` (e.g. `192.168.88.1`), and `user@host`. The port defaults to 22.
   - An entry with another scheme (`https://`…) or no address is refused, and the plugin asks you to fix the URL.
+  - See [Non-standard SSH port](#non-standard-ssh-port) for examples.
 - **Sidebar:** «Додати» (Add) adds the entry selected in KeePass, «Прибрати» (Remove) removes a session. Double-click or Enter connects. Everything about a session comes from its entry:
   - **name** — the entry title;
   - **host and port** — the URL field;
@@ -68,6 +69,21 @@ A detailed guide in Ukrainian is in [INSTALL.md](INSTALL.md).
   - Right-click a tab header to move it to the other pane.
   - New sessions open in the active pane, whose tab is highlighted brighter.
   - Press «Розділити» again to go back to one pane.
+
+## Non-standard SSH port
+
+Put the port in the entry's **URL** field, after the address and a colon. Without a port, 22 is used.
+
+| URL field | Connects to |
+|---|---|
+| `192.168.88.1` | 192.168.88.1, port 22 |
+| `192.168.88.1:2222` | 192.168.88.1, port 2222 |
+| `ssh://192.168.88.1:2222` | the same |
+| `admin@192.168.88.1:2222` | the same; the name before `@` is ignored, the login comes from the entry's User name field |
+| `[fe80::1]:2222` | an IPv6 address, port 2222 (put the address in square brackets) |
+
+- **Changing the port of an existing session.** The plugin does not store the address or port; it reads them from the entry every time. Edit the URL in the entry and save the database. The sidebar shows the new port as soon as you return to the plugin window.
+- **Host keys** are remembered separately for each `address:port` pair. So the first connection on a new port shows the fingerprint and asks for confirmation again. That is expected, not an attack warning.
 
 ## What is stored where
 
