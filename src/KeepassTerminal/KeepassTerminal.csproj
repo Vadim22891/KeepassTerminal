@@ -15,7 +15,7 @@
     <Authors>Vadim22891</Authors>
     <Copyright>Copyright (c) 2026 Vadim22891, MIT License</Copyright>
     <Description>MobaXterm-style SSH terminals in tabs, SFTP file panel and split screen; logins and passwords come from KeePass entries.</Description>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <KeePassDir Condition="'$(KeePassDir)' == ''">C:\Program Files\KeePass Password Safe 2</KeePassDir>
   </PropertyGroup>
 
