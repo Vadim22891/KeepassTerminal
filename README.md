@@ -1,138 +1,158 @@
 # KeepassTerminal
 
-Плагін для KeePass 2.62: окреме вікно в стилі MobaXterm. У ньому SSH-термінали у вкладках, SFTP-панель файлів і сайдбар сесій. Логін і пароль беруться із записів KeePass.
+**English** · [Українська](README.uk.md)
 
-## Вимоги
+A KeePass 2.62 plugin that opens a MobaXterm-style window. It has SSH terminals in tabs, an SFTP file panel, a session sidebar and a split screen. Logins, passwords and addresses come from your KeePass entries.
 
-- Windows 10 1809+ / Windows 11, KeePass 2.62 (.NET Framework 4.8).
-- Microsoft Edge WebView2 Runtime. У Windows 11 він уже є, для Windows 10 його можна завантажити з сайту Microsoft.
-- Для збірки потрібен .NET SDK 8+ (`winget install Microsoft.DotNet.SDK.8`).
+The plugin's user interface is in Ukrainian. This README gives each Ukrainian label once, with its English meaning in brackets, and then uses the English meaning.
 
-## Збірка
+## Requirements
+
+- Windows 10 1809+ or Windows 11.
+- KeePass 2.62 (.NET Framework 4.8).
+- Microsoft Edge WebView2 Runtime. Windows 11 already has it; for Windows 10 download it from Microsoft.
+- To build: .NET SDK 8 or later (`winget install Microsoft.DotNet.SDK.8`).
+
+## Build
 
 ```
 build.cmd
 ```
 
-Скрипт проганяє тести, збирає Release і кладе результат у `dist\KeepassTerminal\`.
-За замовчуванням `KeePass.exe` шукається в `C:\Program Files\KeePass Password Safe 2`. Інша тека задається так:
+The script runs the tests, builds Release and puts the plugin into `dist\KeepassTerminal\`.
+It looks for `KeePass.exe` in `C:\Program Files\KeePass Password Safe 2` by default. To use another folder:
 
 ```
 build.cmd -p:KeePassDir="D:\Apps\KeePass"
 ```
 
-## Встановлення
+## Install
 
-1. Закрийте KeePass.
-2. Скопіюйте теку `dist\KeepassTerminal` повністю у `KeePass\Plugins\`, щоб вийшло `KeePass\Plugins\KeepassTerminal\KeepassTerminal.dll`. Для `Program Files` потрібні права адміністратора.
-3. Запустіть KeePass. Плагін має з'явитися в `Інструменти → Плагіни`.
+1. Close KeePass, including its tray icon.
+2. Copy the whole `dist\KeepassTerminal` folder into `KeePass\Plugins\`, so that you get `KeePass\Plugins\KeepassTerminal\KeepassTerminal.dll`.
+   - Copy the folder, not just the `.dll`: the plugin needs `web`, `runtimes` and the libraries next to it.
+   - Writing to `Program Files` needs administrator rights.
+3. If the folder came from a downloaded archive, unblock it:
+   ```powershell
+   Get-ChildItem "C:\Program Files\KeePass Password Safe 2\Plugins\KeepassTerminal" -Recurse | Unblock-File
+   ```
+4. Start KeePass. The plugin appears under `Tools → Plugins`.
 
-## Використання
+A detailed guide in Ukrainian is in [INSTALL.md](INSTALL.md).
 
-- **Меню `Інструменти → Термінал`** відкриває вікно плагіна.
-- **Контекстне меню запису → «Підключитися по SSH»** підключає до хоста з поля URL. Підходять `ssh://host:port` і просто `host` або `host:port` (напр. `192.168.88.1`); порт за замовчуванням 22. Запис із іншою схемою (`https://`…) або без адреси не підключається, плагін підкаже виправити URL. Сесія додається в сайдбар.
-- **Сайдбар:** «Додати» (запис, виділений у KeePass) і «Прибрати». Подвійний клік або Enter підключає. Усе про сесію береться із запису:
-  - **назва** — з назви запису;
-  - **адреса й порт** — з URL;
-  - **папка в сайдбарі** — з групи запису.
+## Usage
 
-  Щоб змінити сесію, змініть запис у KeePass. Поки база заблокована, сесії показуються сірим без назв.
-- **Термінал:**
-  - копіювання — виділення мишею або Ctrl+Shift+C;
-  - вставка — права кнопка або Ctrl+Shift+V;
-  - Ctrl+C надсилає переривання на сервер.
-- **SFTP-панель** відкривається після входу; кнопка «SFTP» на сайдбарі ховає або показує її.
-  - **Навігація:** «↑» вгору, «⌂» додому, «⟳» оновити; також Backspace і F5.
-  - **Upload:** кнопка «⇧» або перетягування файлів і папок із Провідника. Якщо кинути на рядок-папку, файли підуть у неї.
-  - **Download:** кнопка «⇩» або «Зберегти на ПК…» у контекстному меню.
-  - **Контекстне меню:** перейменування (F2), видалення (Del), нова папка, копіювати шлях, chmod.
-  - **«Відкрити / редагувати»:** файл відкривається асоційованою програмою. Після збереження плагін запропонує завантажити його назад.
-  - **Передачі:** черга по одній, прогрес і «Скасувати» внизу панелі.
-  - **Між серверами:** «Копіювати в…» у контекстному меню показує інші вкладки з підключеним SFTP. Файли й папки копіюються в їхню поточну теку. Те саме робить перетягування з однієї SFTP-панелі в іншу (на рядок-папку — в неї). Дані йдуть потоком через ваш ПК, без тимчасових файлів на диску.
-- **Розділений екран:** кнопка «Розділити» на сайдбарі показує дві панелі вкладок поруч. Поточна вкладка переходить праворуч. Права кнопка по заголовку вкладки дає «Перемістити в праву/ліву панель». Нові сесії відкриваються в активній панелі (її вкладка підсвічена яскравіше). Повторне натискання «Розділити» повертає все в одну панель.
+- **`Tools → Термінал` (Terminal)** opens the plugin window.
+- **Entry context menu → «Підключитися по SSH» (Connect via SSH)** connects to the host in the entry's URL field and adds the session to the sidebar.
+  - Accepted: `ssh://host:port`, a bare `host` or `host:port` (e.g. `192.168.88.1`), and `user@host`. The port defaults to 22.
+  - An entry with another scheme (`https://`…) or no address is refused, and the plugin asks you to fix the URL.
+- **Sidebar:** «Додати» (Add) adds the entry selected in KeePass, «Прибрати» (Remove) removes a session. Double-click or Enter connects. Everything about a session comes from its entry:
+  - **name** — the entry title;
+  - **host and port** — the URL field;
+  - **sidebar folder** — the entry's group.
 
-## Де що зберігається
+  To change a session, edit the entry in KeePass. While the database is locked, sessions are shown grey and without names.
+- **Terminal:**
+  - copy — select with the mouse, or Ctrl+Shift+C;
+  - paste — right-click, or Ctrl+Shift+V;
+  - Ctrl+C sends an interrupt to the server.
+- **SFTP panel** opens after login. The «SFTP» button on the sidebar shows or hides it.
+  - **Navigation:** «↑» up, «⌂» home, «⟳» refresh; also Backspace and F5.
+  - **Upload:** the «⇧» button, or drag files and folders from Explorer. Drop onto a folder row to upload into that folder.
+  - **Download:** the «⇩» button, or «Зберегти на ПК…» (Save to PC…) in the context menu.
+  - **Context menu:** rename (F2), delete (Del), new folder, copy path, chmod.
+  - **«Відкрити / редагувати» (Open / edit):** opens the file in its associated program. When you save it, the plugin offers to upload it back.
+  - **Transfers:** a queue, one transfer at a time. Progress and «Скасувати» (Cancel) are at the bottom of the panel.
+  - **Between servers:** «Копіювати в…» (Copy to…) in the context menu lists the other tabs with a connected SFTP. Files and folders go into that tab's current folder. Dragging from one SFTP panel to another does the same (drop onto a folder row to copy into it). Data streams through your PC, with no temporary files on disk.
+- **Split screen:** «Розділити» (Split) on the sidebar shows two tab panes side by side and moves the current tab to the right.
+  - Right-click a tab header to move it to the other pane.
+  - New sessions open in the active pane, whose tab is highlighted brighter.
+  - Press «Розділити» again to go back to one pane.
 
-| Файл | Що в ньому |
+## What is stored where
+
+| File | Contents |
 |---|---|
-| `%APPDATA%\KeePass\KeepassTerminal\sessions.json` | **лише UUID записів KeePass.** Без назв, адрес, логінів і паролів |
-| `%APPDATA%\KeePass\KeepassTerminal\known_hosts.json` | `хост:порт` і відбиток ключа (SHA256). Без нього неможлива перевірка ключа хоста |
-| `%APPDATA%\KeePass\KeepassTerminal\WebView2\` | службові дані WebView2 |
-| `%TEMP%\KeepassTerminal\` | файли, відкриті на редагування (видаляються при закритті вкладки) |
+| `%APPDATA%\KeePass\KeepassTerminal\sessions.json` | **KeePass entry UUIDs only.** No names, addresses, logins or passwords |
+| `%APPDATA%\KeePass\KeepassTerminal\known_hosts.json` | `host:port` and its key fingerprint (SHA256). Host key checking needs it |
+| `%APPDATA%\KeePass\KeepassTerminal\WebView2\` | WebView2 working data |
+| `%TEMP%\KeepassTerminal\` | files opened for editing; deleted when the tab closes |
 
-Ширина SFTP-панелі зберігається в конфігу KeePass.
+The SFTP panel width is stored in the KeePass configuration.
 
-## Безпека
+## Security
 
-- **Ключ хоста перевіряється завжди.**
-  - Новий хост — діалог із відбитком.
-  - Змінений ключ — з'єднання блокується. Якщо зміна легітимна, видаліть рядок хоста в `known_hosts.json`.
-- **Пароль береться із запису в момент підключення.** Посилання `{REF:...}` і плейсхолдери розгортаються.
-- **Keyboard-interactive:** на запит пароля відповідає паролем, на інші запити (напр. OTP-код) питає вас.
-- **Download:** імена файлів із сервера очищуються (`..`, `\`, `:`, `CON`, `NUL`…). Файли пишуться лише всередину вибраної теки. Символьні посилання в папках не розкриваються.
-- **Передачі йдуть через тимчасовий файл `*.ktpart`** з перейменуванням наприкінці. Обірвана передача не псує наявний файл. На сервері права замінюваного файлу зберігаються.
+- **The host key is always checked.**
+  - New host: a dialog shows the fingerprint.
+  - Changed key: the connection is blocked. If the change is legitimate, delete the host's line in `known_hosts.json`.
+- **The password is read from the entry when you connect.** `{REF:...}` references and placeholders are resolved.
+- **Keyboard-interactive auth:** password prompts get the password; other prompts (e.g. an OTP code) are asked of you.
+- **Downloads:** file names from the server are sanitized (`..`, `\`, `:`, `CON`, `NUL`…). Files are only written inside the chosen folder. Symbolic links inside folders are not followed.
+- **Transfers write to a temporary `*.ktpart` file and rename it at the end.** An interrupted transfer never damages the existing file. On the server, the replaced file keeps its permissions.
+- **What leaves KeePass.**
+  - The login and password go only to the session's SSH server, over the encrypted channel, after the host key check. In fact they go twice, because the terminal and SFTP are separate connections.
+  - The plugin makes no other network requests: xterm.js is local, and the page cannot navigate anywhere else.
+  - Only entry UUIDs (`sessions.json`) and host addresses with fingerprints (`known_hosts.json`) are written to disk.
+  - Text selected in the terminal is copied to the clipboard automatically.
 
-- **Що й куди виходить з KeePass.**
-  - Логін і пароль надсилаються лише на SSH-сервер сесії, по зашифрованому каналу і після перевірки ключа. Насправді двічі, бо термінал і SFTP — окремі з'єднання.
-  - Плагін не робить інших мережевих запитів: xterm.js локальний, сторінці заборонено переходити на інші адреси.
-  - На диск потрапляють лише UUID записів (`sessions.json`) і адреси хостів із відбитками (`known_hosts.json`).
-  - Виділений у терміналі текст автоматично копіюється в буфер обміну.
+## Limitations
 
-## Обмеження
+- **Drag-and-drop does not work when KeePass runs as administrator.** Windows (UIPI) blocks drags from Explorer into an elevated process, and code cannot get around it.
+- **Virtual files are not accepted.** These are Outlook attachments and files inside a ZIP opened in Explorer. Save them to disk first.
+- **You cannot drag from the SFTP panel into Explorer.** Use «Зберегти на ПК» (Save to PC) instead.
+- **The terminal and SFTP are two separate SSH connections.** Servers with `MaxSessions=1` or one-time passwords (OTP/2FA) may let only one of them in.
+- **The password stays in memory while connected.** .NET cannot reliably wipe a password string, so it stays in the KeePass process while the connection is open. The plugin never writes it to disk or to a log.
+- **Locking the KeePass database does not close open connections.** New connections are refused until the database is unlocked.
 
-- **Drag-and-drop від адміністратора не працює.** Якщо KeePass запущено від адміністратора, перетягування з Провідника блокує Windows (UIPI), і програмно це не обійти.
-- **Віртуальні файли не приймаються.** Це вкладення Outlook і файли зсередини ZIP у Провіднику. Спершу збережіть їх на диск.
-- **З SFTP-панелі в Провідник перетягувати не можна.** Використовуйте «Зберегти на ПК».
-- **Термінал і SFTP — два окремі SSH-з'єднання.** Сервери з `MaxSessions=1` або одноразовими паролями (OTP/2FA) можуть пустити лише одне з них.
-- **Пароль живе в пам'яті весь час підключення.** У .NET рядок із паролем не можна надійно затерти. Він живе в пам'яті процесу KeePass, поки відкрите з'єднання. Плагін ніде не пише його на диск чи в лог.
-- **Блокування бази KeePass не розриває відкриті з'єднання.** Нові підключення неможливі, доки базу не розблоковано.
+## Not in this version
 
-## Поза межами цієї версії
+- public key authentication from an entry attachment;
+- dragging from SFTP into Explorer, and accepting virtual files;
+- syncing the SFTP folder with the terminal's current folder;
+- X11 forwarding;
+- local shells (cmd/PowerShell via ConPTY);
+- macros.
 
-- автентифікація ключем із вкладення запису;
-- перетягування з SFTP у Провідник і прийом віртуальних файлів;
-- синхронізація теки SFTP з текою терміналу;
-- X11;
-- локальні шелли (cmd/PowerShell через ConPTY);
-- макроси.
+## Manual test checklist
 
-## Ручний чек-лист після збірки
+- [ ] The plugin is listed in `Tools → Plugins`, and «Термінал» (Terminal) opens the window.
+- [ ] New host: the fingerprint dialog appears; after «Так» (Yes), reconnecting shows no dialog.
+- [ ] Wrong password: a "wrong login or password" message and a «Перепідключити» (Reconnect) button.
+- [ ] `mc`, `htop` and `vim` draw correctly; resizing the window resizes the terminal.
+- [ ] Drop a file and a folder on the SFTP list: they upload into the current folder.
+- [ ] Drop onto a folder row: they upload into that folder.
+- [ ] Drop a file on the terminal: nothing happens, the tab does not change.
+- [ ] Drag something that is not a file (text, a link): the cursor shows "not allowed".
+- [ ] Large file: progress and speed are shown; Cancel removes the `*.ktpart` file.
+- [ ] Open / edit: change the file, save, accept the upload; the file on the server is updated and keeps its permissions.
+- [ ] Lock the database and press Reconnect: a message says the entry was not found.
+- [ ] Lock the database and switch to the plugin window: sessions are grey, without names. Unlock: the names come back.
+- [ ] Change an entry's URL in KeePass: the sidebar shows the new address after you return to the plugin window.
+- [ ] `sessions.json` contains only `EntryUuid`.
+- [ ] Split: two tabs side by side, both terminals live and accepting input; moving a tab between panes keeps its session.
+- [ ] Drag a file and a folder from one tab's SFTP panel to another's: they are copied, with progress shown in the target panel.
+- [ ] Copy a folder into its own subfolder on the same server: refused ("cannot copy a folder into itself").
 
-- [ ] Плагін видно в `Інструменти → Плагіни`, пункт «Термінал» відкриває вікно.
-- [ ] Новий хост: з'являється діалог з відбитком; після «Так» повторне підключення йде без діалогу.
-- [ ] Неправильний пароль: «невірний логін або пароль», кнопка «Перепідключити».
-- [ ] `mc`/`htop`/`vim` малюються коректно, зміна розміру вікна змінює розмір терміналу.
-- [ ] Кинути файл і папку на список SFTP: upload у поточну теку.
-- [ ] Кинути на рядок-папку: upload у неї.
-- [ ] Кинути файл на термінал: нічого не відбувається, вкладка не змінюється.
-- [ ] Кинути не-файл (текст, посилання): курсор «заборонено».
-- [ ] Великий файл: прогрес і швидкість; «Скасувати» прибирає `*.ktpart`.
-- [ ] «Відкрити / редагувати»: змінити, зберегти, погодитись: файл на сервері оновився, права ті самі.
-- [ ] Заблокувати базу й натиснути «Перепідключити»: повідомлення, що запис не знайдено.
-- [ ] Заблокувати базу й перейти у вікно плагіна: сесії сірі, без назв. Розблокувати: назви повертаються.
-- [ ] Змінити URL запису в KeePass: сайдбар показує нову адресу після повернення у вікно плагіна.
-- [ ] `sessions.json` містить лише `EntryUuid`.
-- [ ] «Розділити»: дві вкладки поруч, обидва термінали живі й приймають введення; перенесення вкладки між панелями не скидає сеанс.
-- [ ] Перетягнути файл і папку з SFTP однієї панелі в SFTP іншої: копіюються, прогрес видно в панелі-цілі.
-- [ ] «Копіювати в…» на той самий сервер у підпапку самої папки: відмова «не можна копіювати папку саму в себе».
-
-## Структура
+## Project layout
 
 ```
 src/KeepassTerminal/
-  KeepassTerminalExt.cs   плагін, меню, завантаження залежностей
-  KeePassBridge.cs        читання записів KeePass
-  TerminalForm.cs         вікно: сайдбар, вкладки, статус, перевірка ключів хостів
-  TerminalTab.cs          вкладка: WebView2 + xterm.js, SSH-сеанс
-  SftpPanel.cs            файловий браузер, drag-and-drop, редагування
-  TransferQueue.cs        черга upload/download, прогрес, скасування, конфлікти
-  SafePath.cs             безпечні шляхи, розбір ssh:// URL
+  KeepassTerminalExt.cs   plugin entry point, menus, dependency loading
+  KeePassBridge.cs        reading KeePass entries
+  TerminalForm.cs         window: sidebar, tab panes, split screen, status bar, host key checks
+  TerminalTab.cs          tab: WebView2 + xterm.js, SSH session
+  SftpPanel.cs            file browser, drag-and-drop, editing
+  TransferQueue.cs        upload/download/server-to-server queue, progress, cancel, conflicts
+  SafePath.cs             safe paths, ssh:// URL parsing
   Storage.cs              sessions.json, known_hosts.json
   Dialogs.cs, Theme.cs
-  web/                    index.html + xterm.js 5.5 (MIT, див. xterm-LICENSE.txt)
+  web/                    index.html + xterm.js 5.5 (MIT, see xterm-LICENSE.txt)
 tests/KeepassTerminal.Tests/   xUnit: SafePath, SshHelpers, KnownHosts, SessionStore
 ```
 
-## Ліцензія
+## License
 
-MIT — див. [LICENSE](LICENSE). Сторонні компоненти мають власні ліцензії: xterm.js (MIT, `src/KeepassTerminal/web/xterm-LICENSE.txt`), SSH.NET (MIT), Microsoft WebView2 SDK (ліцензія Microsoft, постачається через NuGet).
+MIT, see [LICENSE](LICENSE). Third-party components have their own licenses:
+- xterm.js — MIT, `src/KeepassTerminal/web/xterm-LICENSE.txt`;
+- SSH.NET — MIT;
+- Microsoft WebView2 SDK — Microsoft license, delivered via NuGet.
