@@ -132,3 +132,7 @@ src/KeepassTerminal/
   web/                    index.html + xterm.js 5.5 (MIT, див. xterm-LICENSE.txt)
 tests/KeepassTerminal.Tests/   xUnit: SafePath, SshHelpers, KnownHosts, SessionStore
 ```
+
+## Ліцензія
+
+MIT — див. [LICENSE](LICENSE). Сторонні компоненти мають власні ліцензії: xterm.js (MIT, `src/KeepassTerminal/web/xterm-LICENSE.txt`), SSH.NET (MIT), Microsoft WebView2 SDK (ліцензія Microsoft, постачається через NuGet).
