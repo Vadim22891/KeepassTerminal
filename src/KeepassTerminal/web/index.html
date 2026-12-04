@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="xterm.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #t { position: absolute; top: 4px; left: 6px; right: 0; bottom: 4px; }
+</style>
+</head>
+<body>
+<div id="t"></div>
+<script src="xterm.js"></script>
+<script src="addon-fit.js"></script>
+<script>
+  // Protocol to C#: first char is the message type.
+  // R = ready, i<data> = input, c<text> = copy, p = paste request, s<cols>,<rows> = resize.
+  // From C#: base64 of raw bytes from the SSH shell.
+  const host = window.chrome.webview;
+  const send = m => host.postMessage(m);
+
+  const term = new Terminal({
+    fontFamily: '"Cascadia Mono", Consolas, monospace',
+    fontSize: 14,
+    cursorBlink: true,
+    scrollback: 5000,
+    theme: { background: '#000000', foreground: '#d0d0d0', selectionBackground: '#264f78' },
+  });
+  const fit = new FitAddon.FitAddon();
+  term.loadAddon(fit);
+  term.open(document.getElementById('t'));
+
+  term.onData(d => send('i' + d));
+
+  const copySelection = () => { const s = term.getSelection(); if (s) send('c' + s); };
+  document.addEventListener('mouseup', e => { if (e.button === 0) copySelection(); });
+  document.addEventListener('contextmenu', e => { e.preventDefault(); send('p'); });
+
+  term.attachCustomKeyEventHandler(e => {
+    if (e.type !== 'keydown' || !e.ctrlKey || !e.shiftKey) return true;
+    if (e.code === 'KeyV') { send('p'); return false; }
+    if (e.code === 'KeyC') { copySelection(); return false; }
+    return true;
+  });
+
+  // Files dropped on the terminal must never navigate this page away (C# also sets AllowExternalDrop = false).
+  ['dragover', 'drop'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
+
+  let lastSize = '';
+  function resize() {
+    fit.fit();
+    const size = term.cols + ',' + term.rows;
+    if (size !== lastSize) { lastSize = size; send('s' + size); }
+  }
+  window.addEventListener('resize', resize);
+
+  host.addEventListener('message', e => {
+    const bin = atob(e.data);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    term.write(bytes);
+  });
+
+  resize();
+  term.focus();
+  send('R');
+</script>
+</body>
+</html>
