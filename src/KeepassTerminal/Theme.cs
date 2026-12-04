@@ -77,7 +77,7 @@ namespace KeepassTerminal
 
         public static string FormatSize(long bytes)
         {
-            string[] units = { "Б", "КБ", "МБ", "ГБ", "ТБ" };
+            string[] units = { L.T("B", "Б"), L.T("KB", "КБ"), L.T("MB", "МБ"), L.T("GB", "ГБ"), L.T("TB", "ТБ") };
             double v = bytes;
             int u = 0;
             while (v >= 1024 && u < units.Length - 1) { v /= 1024; u++; }

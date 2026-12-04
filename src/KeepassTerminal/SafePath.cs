@@ -45,7 +45,7 @@ namespace KeepassTerminal
             string root = Path.GetFullPath(baseDir).TrimEnd('\\') + "\\";
             string full = Path.GetFullPath(Path.Combine(root, name));
             if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase) || full.Length == root.Length)
-                throw new InvalidOperationException("Шлях виходить за межі цільової теки: " + name);
+                throw new InvalidOperationException(L.T("Path leaves the target folder: ", "Шлях виходить за межі цільової теки: ") + name);
             return full;
         }
 

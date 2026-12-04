@@ -177,7 +177,7 @@ namespace KeepassTerminal
                 var c = Client;
                 try
                 {
-                    if (c == null || !c.IsConnected) throw new SshConnectionException("SFTP не підключено.");
+                    if (c == null || !c.IsConnected) throw new SshConnectionException(L.T("SFTP is not connected.", "SFTP не підключено."));
                     job(c, ct);
                 }
                 catch (Exception) when (ct.IsCancellationRequested)
@@ -190,13 +190,13 @@ namespace KeepassTerminal
                     if (c == null || !c.IsConnected)
                     {
                         lock (_lock) _jobs.Clear();
-                        Post(() => { Status?.Invoke("З'єднання втрачено: " + ex.Message); Lost?.Invoke(); });
+                        Post(() => { Status?.Invoke(L.T("Connection lost: ", "З'єднання втрачено: ") + ex.Message); Lost?.Invoke(); });
                     }
-                    else Post(() => Status?.Invoke("Помилка: " + ex.Message));
+                    else Post(() => Status?.Invoke(L.T("Error: ", "Помилка: ") + ex.Message));
                 }
             }
             int errors = _errors;
-            Post(() => Finished?.Invoke(cancelled ? "Скасовано." : errors == 0 ? "Готово." : $"Готово, помилок: {errors} (див. вище)."));
+            Post(() => Finished?.Invoke(cancelled ? L.T("Cancelled.", "Скасовано.") : errors == 0 ? L.T("Done.", "Готово.") : L.T($"Done, {errors} error(s) (see above).", $"Готово, помилок: {errors} (див. вище).")));
         }
 
         void Post(Action a) => _ui.BeginInvokeSafe(a);
@@ -212,7 +212,7 @@ namespace KeepassTerminal
             catch (Exception ex) when (!ct.IsCancellationRequested && c.IsConnected)
             {
                 _errors++;
-                Post(() => Status?.Invoke($"Помилка «{name}»: {ex.Message}"));
+                Post(() => Status?.Invoke(L.T($"Error \"{name}\": {ex.Message}", $"Помилка «{name}»: {ex.Message}")));
                 return false;
             }
         }
@@ -254,12 +254,12 @@ namespace KeepassTerminal
         {
             ct.ThrowIfCancellationRequested();
             string name = Path.GetFileName(local.TrimEnd('\\'));
-            if (name.Length == 0) { Note($"Пропущено: {local}"); return; }
+            if (name.Length == 0) { Note(L.T($"Skipped: {local}", $"Пропущено: {local}")); return; }
             string remote = SafePath.RemoteJoin(remoteDir, name);
             var attr = File.GetAttributes(local);
             if ((attr & FileAttributes.Directory) != 0)
             {
-                if ((attr & FileAttributes.ReparsePoint) != 0) { Note($"Пропущено посилання/junction: {local}"); return; }
+                if ((attr & FileAttributes.ReparsePoint) != 0) { Note(L.T($"Skipped link/junction: {local}", $"Пропущено посилання/junction: {local}")); return; }
                 if (SftpUtil.TryGet(c, remote) == null) c.CreateDirectory(remote);
                 foreach (var child in Directory.EnumerateFileSystemEntries(local))
                     UploadPath(c, child, remote, ct);
@@ -311,15 +311,15 @@ namespace KeepassTerminal
         void CopyPath(SftpClient src, SftpClient dst, ISftpFile f, string remoteDir, bool topLevel, CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
-            if (!src.IsConnected) throw new SshConnectionException("SFTP-джерело відключено.");
+            if (!src.IsConnected) throw new SshConnectionException(L.T("The source SFTP is disconnected.", "SFTP-джерело відключено."));
             if (SftpUtil.IsDots(f.Name)) return;
             string target = SafePath.RemoteJoin(remoteDir, f.Name);
-            if (f.IsSymbolicLink && !topLevel) { Note($"Пропущено символьне посилання: {f.FullName}"); return; }
+            if (f.IsSymbolicLink && !topLevel) { Note(L.T($"Skipped symbolic link: {f.FullName}", $"Пропущено символьне посилання: {f.FullName}")); return; }
             if (f.IsDirectory)
             {
                 bool sameServer = src.ConnectionInfo.Host == dst.ConnectionInfo.Host && src.ConnectionInfo.Port == dst.ConnectionInfo.Port;
                 if (sameServer && SafePath.IsSameOrInside(target, f.FullName))
-                    throw new InvalidOperationException($"Не можна копіювати папку «{f.FullName}» саму в себе.");
+                    throw new InvalidOperationException(L.T($"Cannot copy folder \"{f.FullName}\" into itself.", $"Не можна копіювати папку «{f.FullName}» саму в себе."));
                 if (SftpUtil.TryGet(dst, target) == null) dst.CreateDirectory(target);
                 foreach (var child in src.ListDirectory(f.FullName))
                     CopyPath(src, dst, child, target, false, ct);
@@ -333,9 +333,9 @@ namespace KeepassTerminal
         {
             ct.ThrowIfCancellationRequested();
             string? name = SafePath.SanitizeName(f.Name);
-            if (name == null) { Note($"Пропущено ім'я «{f.Name}»"); return; }
+            if (name == null) { Note(L.T($"Skipped name \"{f.Name}\"", $"Пропущено ім'я «{f.Name}»")); return; }
             string local = SafePath.CombineInside(localDir, name);
-            if (f.IsSymbolicLink && !topLevel) { Note($"Пропущено символьне посилання: {f.FullName}"); return; }
+            if (f.IsSymbolicLink && !topLevel) { Note(L.T($"Skipped symbolic link: {f.FullName}", $"Пропущено символьне посилання: {f.FullName}")); return; }
             if (f.IsDirectory)
             {
                 Directory.CreateDirectory(local);

@@ -35,7 +35,7 @@ namespace KeepassTerminal
         readonly Label _banner = new Label { Dock = DockStyle.Top, Height = 24, TextAlign = ContentAlignment.MiddleLeft, Visible = false, BackColor = Theme.Back, AutoEllipsis = true };
         readonly Label _status = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, ForeColor = Theme.Fore };
         readonly ProgressBar _progress = new ProgressBar { Dock = DockStyle.Bottom, Height = 8, Maximum = 1000, Visible = false };
-        readonly Button _cancel = new Button { Dock = DockStyle.Right, Width = 86, Text = "Скасувати", Visible = false, FlatStyle = FlatStyle.Flat, ForeColor = Theme.Fore };
+        readonly Button _cancel = new Button { Dock = DockStyle.Right, Width = 86, Text = L.T("Cancel", "Скасувати"), Visible = false, FlatStyle = FlatStyle.Flat, ForeColor = Theme.Fore };
         readonly TransferQueue _queue;
         readonly Sorter _sorter = new Sorter();
         readonly string _tempDir = Path.Combine(Path.GetTempPath(), "KeepassTerminal", Guid.NewGuid().ToString("N"));
@@ -74,13 +74,13 @@ namespace KeepassTerminal
                 tools.Items.Add(b);
                 return b;
             }
-            Btn("↑", "Вгору (Backspace)", () => _ = NavigateAsync(SafePath.RemoteParent(_cwd)));
-            Btn("⌂", "Додому", () => _ = NavigateAsync(_home));
-            Btn("⟳", "Оновити (F5)", () => _ = NavigateAsync(_cwd));
-            Btn("+📁", "Нова папка", NewFolder);
-            Btn("⇧", "Завантажити сюди (upload)", UploadDialog);
-            Btn("⇩", "Зберегти на ПК (download)", DownloadSelected);
-            var hide = Btn("✕", "Сховати панель", () => HideRequested?.Invoke(this, EventArgs.Empty));
+            Btn("↑", L.T("Up (Backspace)", "Вгору (Backspace)"), () => _ = NavigateAsync(SafePath.RemoteParent(_cwd)));
+            Btn("⌂", L.T("Home", "Додому"), () => _ = NavigateAsync(_home));
+            Btn("⟳", L.T("Refresh (F5)", "Оновити (F5)"), () => _ = NavigateAsync(_cwd));
+            Btn("+📁", L.T("New folder", "Нова папка"), NewFolder);
+            Btn("⇧", L.T("Upload here", "Завантажити сюди (upload)"), UploadDialog);
+            Btn("⇩", L.T("Save to PC (download)", "Зберегти на ПК (download)"), DownloadSelected);
+            var hide = Btn("✕", L.T("Hide panel", "Сховати панель"), () => HideRequested?.Invoke(this, EventArgs.Empty));
             hide.Alignment = ToolStripItemAlignment.Right;
 
             _path.KeyDown += (s, e) =>
@@ -91,10 +91,10 @@ namespace KeepassTerminal
             };
 
             _list.SmallImageList = Theme.FileIcons();
-            _list.Columns.Add("Ім'я", 170);
-            _list.Columns.Add("Розмір", 70, HorizontalAlignment.Right);
-            _list.Columns.Add("Змінено", 110);
-            _list.Columns.Add("Права", 80);
+            _list.Columns.Add(L.T("Name", "Ім'я"), 170);
+            _list.Columns.Add(L.T("Size", "Розмір"), 70, HorizontalAlignment.Right);
+            _list.Columns.Add(L.T("Modified", "Змінено"), 110);
+            _list.Columns.Add(L.T("Permissions", "Права"), 80);
             _list.ListViewItemSorter = _sorter;
             _list.ColumnClick += (s, e) =>
             {
@@ -135,7 +135,7 @@ namespace KeepassTerminal
                 _progress.Visible = _cancel.Visible = true;
                 _progress.Value = total > 0 ? (int)Math.Min(1000, done * 1000 / total) : 1000;
                 int pct = total > 0 ? (int)(done * 100 / total) : 100;
-                _status.Text = $"{name} — {pct}% — {Util.FormatSize((long)speed)}/с";
+                _status.Text = $"{name} — {pct}% — {Util.FormatSize((long)speed)}{L.T("/s", "/с")}";
             };
             _queue.Finished += text =>
             {
@@ -162,7 +162,7 @@ namespace KeepassTerminal
         public async Task ConnectAsync(ConnectionInfo ci, SessionInfo session)
         {
             Disconnect();
-            ShowBanner("Підключення SFTP…", Theme.Warn, false);
+            ShowBanner(L.T("Connecting SFTP…", "Підключення SFTP…"), Theme.Warn, false);
             try
             {
                 var c = await Task.Run(() =>
@@ -193,7 +193,7 @@ namespace KeepassTerminal
             }
             catch (Exception ex)
             {
-                ShowBanner("SFTP: " + ex.Message + " — натисніть, щоб повторити", Theme.Error, true);
+                ShowBanner("SFTP: " + ex.Message + L.T(" — click to retry", " — натисніть, щоб повторити"), Theme.Error, true);
             }
         }
 
@@ -213,7 +213,7 @@ namespace KeepassTerminal
         {
             if (_lost || IsDisposed) return;
             _lost = true;
-            ShowBanner("SFTP: з'єднання розірвано — натисніть, щоб перепідключити", Theme.Error, true);
+            ShowBanner(L.T("SFTP: connection lost — click to reconnect", "SFTP: з'єднання розірвано — натисніть, щоб перепідключити"), Theme.Error, true);
         }
 
         void Disconnect()
@@ -235,7 +235,7 @@ namespace KeepassTerminal
                 var (dir, items) = await Task.Run(() =>
                 {
                     var d = c.Get(path);
-                    if (!d.IsDirectory) throw new InvalidOperationException($"«{path}» — не папка.");
+                    if (!d.IsDirectory) throw new InvalidOperationException(L.T($"\"{path}\" is not a folder.", $"«{path}» — не папка."));
                     return (d.FullName, c.ListDirectory(d.FullName).Where(f => !SftpUtil.IsDots(f.Name)).ToList());
                 });
                 if (IsDisposed || c != _sftp) return;
@@ -252,7 +252,7 @@ namespace KeepassTerminal
             {
                 if (IsDisposed) return;
                 _path.Text = _cwd;
-                _status.Text = "Помилка: " + ex.Message;
+                _status.Text = L.T("Error: ", "Помилка: ") + ex.Message;
                 if (!c.IsConnected) OnLost();
             }
         }
@@ -294,19 +294,19 @@ namespace KeepassTerminal
         ContextMenuStrip BuildContextMenu()
         {
             var m = new ContextMenuStrip();
-            var download = m.Items.Add("Зберегти на ПК…", null, (s, e) => DownloadSelected());
-            var open = m.Items.Add("Відкрити / редагувати", null, (s, e) => OpenSelected());
-            var rename = m.Items.Add("Перейменувати\tF2", null, (s, e) => _list.SelectedItems.Cast<ListViewItem>().FirstOrDefault()?.BeginEdit());
-            var delete = m.Items.Add("Видалити\tDel", null, (s, e) => DeleteSelected());
+            var download = m.Items.Add(L.T("Save to PC…", "Зберегти на ПК…"), null, (s, e) => DownloadSelected());
+            var open = m.Items.Add(L.T("Open / edit", "Відкрити / редагувати"), null, (s, e) => OpenSelected());
+            var rename = m.Items.Add(L.T("Rename\tF2", "Перейменувати\tF2"), null, (s, e) => _list.SelectedItems.Cast<ListViewItem>().FirstOrDefault()?.BeginEdit());
+            var delete = m.Items.Add(L.T("Delete\tDel", "Видалити\tDel"), null, (s, e) => DeleteSelected());
             m.Items.Add(new ToolStripSeparator());
-            m.Items.Add("Нова папка…", null, (s, e) => NewFolder());
-            m.Items.Add("Копіювати шлях", null, (s, e) =>
+            m.Items.Add(L.T("New folder…", "Нова папка…"), null, (s, e) => NewFolder());
+            m.Items.Add(L.T("Copy path", "Копіювати шлях"), null, (s, e) =>
             {
                 string p = SelectedFiles().FirstOrDefault()?.FullName ?? _cwd;
                 Util.TryDo(() => Clipboard.SetText(p));
             });
-            var chmod = m.Items.Add("Змінити права…", null, (s, e) => ChangeMode());
-            var copyTo = new ToolStripMenuItem("Копіювати в…");
+            var chmod = m.Items.Add(L.T("Change permissions…", "Змінити права…"), null, (s, e) => ChangeMode());
+            var copyTo = new ToolStripMenuItem(L.T("Copy to…", "Копіювати в…"));
             m.Items.Insert(1, copyTo);
             m.Opening += (s, e) =>
             {
@@ -317,7 +317,7 @@ namespace KeepassTerminal
                 foreach (var (title, panel) in _owner.SftpTargets(this))
                     copyTo.DropDownItems.Add($"{title}  →  {panel.CurrentDir}", null, (o, a) => panel.CopyFrom(this, sel));
                 copyTo.Enabled = any && copyTo.DropDownItems.Count > 0;
-                copyTo.ToolTipText = copyTo.DropDownItems.Count > 0 ? "" : "Немає інших вкладок з підключеним SFTP";
+                copyTo.ToolTipText = copyTo.DropDownItems.Count > 0 ? "" : L.T("No other tabs with a connected SFTP", "Немає інших вкладок з підключеним SFTP");
                 rename.Enabled = chmod.Enabled = sel.Count == 1 && _sftp != null;
                 open.Enabled = sel.Count == 1 && _sftp != null && !sel[0].IsDirectory;
             };
@@ -345,11 +345,11 @@ namespace KeepassTerminal
             try
             {
                 await Task.Run(() => action(c));
-                _status.Text = "Готово.";
+                _status.Text = L.T("Done.", "Готово.");
             }
             catch (Exception ex) when (SftpUtil.IsSftpError(ex))
             {
-                _status.Text = "Помилка: " + ex.Message;
+                _status.Text = L.T("Error: ", "Помилка: ") + ex.Message;
                 if (!c.IsConnected) OnLost();
             }
             await NavigateAsync(_cwd);
@@ -376,7 +376,7 @@ namespace KeepassTerminal
                 }
                 catch (Win32Exception ex)
                 {
-                    _status.Text = "Не вдалося відкрити: " + ex.Message;
+                    _status.Text = L.T("Could not open: ", "Не вдалося відкрити: ") + ex.Message;
                 }
             });
             _cancel.Visible = true;
@@ -399,7 +399,7 @@ namespace KeepassTerminal
                 asking = true;
                 try
                 {
-                    if (_sftp != null && MessageBox.Show(_owner, $"Файл «{Path.GetFileName(local)}» змінено.\nЗавантажити його на сервер ({remote})?",
+                    if (_sftp != null && MessageBox.Show(_owner, L.T($"File \"{Path.GetFileName(local)}\" has changed.\nUpload it to the server ({remote})?", $"Файл «{Path.GetFileName(local)}» змінено.\nЗавантажити його на сервер ({remote})?"),
                             "KeepassTerminal", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     {
                         _queue.EnqueueUploadFile(local, remote);
@@ -422,7 +422,7 @@ namespace KeepassTerminal
         void UploadDialog()
         {
             if (_sftp == null) return;
-            using var dlg = new OpenFileDialog { Multiselect = true, Title = $"Завантажити в {_cwd}" };
+            using var dlg = new OpenFileDialog { Multiselect = true, Title = L.T($"Upload to {_cwd}", $"Завантажити в {_cwd}") };
             if (dlg.ShowDialog(_owner) != DialogResult.OK) return;
             _queue.EnqueueUpload(dlg.FileNames, _cwd);
             _cancel.Visible = true;
@@ -432,7 +432,7 @@ namespace KeepassTerminal
         {
             var files = SelectedFiles();
             if (files.Count == 0 || _sftp == null) return;
-            using var dlg = new FolderBrowserDialog { Description = "Куди зберегти файли" };
+            using var dlg = new FolderBrowserDialog { Description = L.T("Where to save the files", "Куди зберегти файли") };
             if (dlg.ShowDialog(_owner) != DialogResult.OK) return;
             _queue.EnqueueDownload(files, dlg.SelectedPath);
             _cancel.Visible = true;
@@ -441,10 +441,10 @@ namespace KeepassTerminal
         void NewFolder()
         {
             if (_sftp == null) return;
-            string? name = Util.Ask(_owner, "Нова папка", $"Назва нової папки в {_cwd}:");
+            string? name = Util.Ask(_owner, L.T("New folder", "Нова папка"), L.T($"Name of the new folder in {_cwd}:", $"Назва нової папки в {_cwd}:"));
             if (name == null) return;
-            if (name.Contains("/") || SftpUtil.IsDots(name)) { _status.Text = "Недопустима назва."; return; }
-            _ = RunAsync("Створення папки…", c => c.CreateDirectory(SafePath.RemoteJoin(_cwd, name)));
+            if (name.Contains("/") || SftpUtil.IsDots(name)) { _status.Text = L.T("Invalid name.", "Недопустима назва."); return; }
+            _ = RunAsync(L.T("Creating folder…", "Створення папки…"), c => c.CreateDirectory(SafePath.RemoteJoin(_cwd, name)));
         }
 
         void AfterRename(object? sender, LabelEditEventArgs e)
@@ -453,20 +453,20 @@ namespace KeepassTerminal
             if (e.Label == null || !(_list.Items[e.Item].Tag is ISftpFile f)) return;
             string name = e.Label.Trim();
             if (name.Length == 0 || name == f.Name) return;
-            if (name.Contains("/") || SftpUtil.IsDots(name)) { _status.Text = "Недопустима назва."; return; }
+            if (name.Contains("/") || SftpUtil.IsDots(name)) { _status.Text = L.T("Invalid name.", "Недопустима назва."); return; }
             string target = SafePath.RemoteJoin(SafePath.RemoteParent(f.FullName), name);
-            _ = RunAsync("Перейменування…", c => c.RenameFile(f.FullName, target));
+            _ = RunAsync(L.T("Renaming…", "Перейменування…"), c => c.RenameFile(f.FullName, target));
         }
 
         void DeleteSelected()
         {
             var files = SelectedFiles();
             if (files.Count == 0 || _sftp == null) return;
-            string msg = files.Count == 1 ? $"Видалити «{files[0].Name}»?" : $"Видалити вибрані об'єкти ({files.Count})?";
-            if (files.Any(f => f.IsDirectory)) msg += "\n\nПапки буде видалено РАЗОМ З УСІМ ВМІСТОМ. Відновити їх неможливо.";
+            string msg = files.Count == 1 ? L.T($"Delete \"{files[0].Name}\"?", $"Видалити «{files[0].Name}»?") : L.T($"Delete {files.Count} selected items?", $"Видалити вибрані об'єкти ({files.Count})?");
+            if (files.Any(f => f.IsDirectory)) msg += L.T("\n\nFolders will be deleted WITH ALL THEIR CONTENTS. This cannot be undone.", "\n\nПапки буде видалено РАЗОМ З УСІМ ВМІСТОМ. Відновити їх неможливо.");
             if (MessageBox.Show(_owner, msg, "KeepassTerminal", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                 return;
-            _ = RunAsync("Видалення…", c => { foreach (var f in files) DeleteRecursive(c, f); });
+            _ = RunAsync(L.T("Deleting…", "Видалення…"), c => { foreach (var f in files) DeleteRecursive(c, f); });
         }
 
         static void DeleteRecursive(SftpClient c, ISftpFile f)
@@ -485,11 +485,11 @@ namespace KeepassTerminal
             var f = SelectedFiles().FirstOrDefault();
             if (f == null || _sftp == null) return;
             string current = Convert.ToString(SftpUtil.Mode(f), 8).PadLeft(3, '0');
-            string? input = Util.Ask(_owner, "Права доступу", $"Права для «{f.Name}» (вісімкове число, напр. 644 або 755):", current);
+            string? input = Util.Ask(_owner, L.T("Permissions", "Права доступу"), L.T($"Permissions for \"{f.Name}\" (octal, e.g. 644 or 755):", $"Права для «{f.Name}» (вісімкове число, напр. 644 або 755):"), current);
             if (input == null) return;
-            if (!Regex.IsMatch(input.Trim(), "^[0-7]{3,4}$")) { _status.Text = "Права мають бути вісімковим числом, напр. 644."; return; }
+            if (!Regex.IsMatch(input.Trim(), "^[0-7]{3,4}$")) { _status.Text = L.T("Permissions must be an octal number, e.g. 644.", "Права мають бути вісімковим числом, напр. 644."); return; }
             short mode = Convert.ToInt16(input.Trim(), 8);
-            _ = RunAsync("Зміна прав…", c => c.ChangePermissions(f.FullName, mode));
+            _ = RunAsync(L.T("Changing permissions…", "Зміна прав…"), c => c.ChangePermissions(f.FullName, mode));
         }
 
         // ---------- drag and drop from Explorer ----------

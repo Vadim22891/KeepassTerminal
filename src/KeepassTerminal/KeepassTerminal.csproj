@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
@@ -26,6 +26,7 @@
     </Reference>
     <Reference Include="Microsoft.VisualBasic" />
     <Reference Include="System.Web.Extensions" />
+    <InternalsVisibleTo Include="KeepassTerminal.Tests" />
   </ItemGroup>
 
   <ItemGroup>

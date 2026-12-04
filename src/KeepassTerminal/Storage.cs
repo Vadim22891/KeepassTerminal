@@ -92,7 +92,7 @@ namespace KeepassTerminal
             {
                 string bad = path + ".bad-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
                 File.Move(path, bad);
-                error = $"Файл {path} пошкоджений; його збережено як {bad}, починаємо з порожнього.";
+                error = L.T($"File {path} is corrupt; it was saved as {bad}, starting empty.", $"Файл {path} пошкоджений; його збережено як {bad}, починаємо з порожнього.");
                 return null;
             }
         }

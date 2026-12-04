@@ -33,10 +33,10 @@ namespace KeepassTerminal
             var found = FindEntry(s.EntryUuid);
             if (found == null)
             {
-                s.Name = "(запис недоступний — база заблокована?)";
+                s.Name = L.T("(entry unavailable — database locked?)", "(запис недоступний — база заблокована?)");
                 s.Host = "";
                 s.Folder = "";
-                error = "Запис KeePass не знайдено або база заблокована/закрита.";
+                error = L.T("KeePass entry not found, or the database is locked/closed.", "Запис KeePass не знайдено або база заблокована/закрита.");
                 return false;
             }
             var (e, db) = found.Value;
@@ -45,9 +45,9 @@ namespace KeepassTerminal
             s.Folder = group != null && group != db.RootGroup ? group.Name : "";
             if (!SshHelpers.TryParseUrl(Field(e, db, PwDefs.UrlField), out string host, out int port))
             {
-                s.Name = title.Length > 0 ? title : "(без назви)";
+                s.Name = title.Length > 0 ? title : L.T("(untitled)", "(без назви)");
                 s.Host = "";
-                error = $"У записі «{s.Name}» поле URL не містить SSH-адреси. Вкажіть, напр., 192.168.88.1 або ssh://host:2222.";
+                error = L.T($"The URL field of entry \"{s.Name}\" has no SSH address. Enter e.g. 192.168.88.1 or ssh://host:2222.", $"У записі «{s.Name}» поле URL не містить SSH-адреси. Вкажіть, напр., 192.168.88.1 або ssh://host:2222.");
                 return false;
             }
             s.Host = host;
@@ -66,7 +66,7 @@ namespace KeepassTerminal
             password = Field(e, db, PwDefs.PasswordField);
             if (user.Length == 0)
             {
-                error = "У записі KeePass порожній логін.";
+                error = L.T("The KeePass entry has an empty user name.", "У записі KeePass порожній логін.");
                 return false;
             }
             return true;

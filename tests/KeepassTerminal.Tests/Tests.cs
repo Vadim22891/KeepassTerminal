@@ -81,6 +81,24 @@ namespace KeepassTerminal.Tests
         public void RemoteParent(string path, string expected) => Assert.Equal(expected, SafePath.RemoteParent(path));
     }
 
+    public class LanguageTests
+    {
+        [Fact]
+        public void English_outside_KeePass_and_Ukrainian_when_selected()
+        {
+            // No KeePass.exe in the test run: detection must fall back to English, not throw.
+            Assert.False(L.Uk);
+            Assert.Equal("2 KB", Util.FormatSize(2048));
+            try
+            {
+                L.Uk = true;
+                Assert.Equal("Термінал", L.T("Terminal", "Термінал"));
+                Assert.Equal("2 КБ", Util.FormatSize(2048));
+            }
+            finally { L.Uk = false; }
+        }
+    }
+
     public class SshHelpersTests
     {
         [Theory]

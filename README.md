@@ -4,7 +4,7 @@
 
 A KeePass 2.62 plugin that opens a MobaXterm-style window. It has SSH terminals in tabs, an SFTP file panel, a session sidebar and a split screen. Logins, passwords and addresses come from your KeePass entries.
 
-The plugin's user interface is in Ukrainian. This README gives each Ukrainian label once, with its English meaning in brackets, and then uses the English meaning.
+The user interface is in English or Ukrainian. The plugin follows the KeePass language: Ukrainian when KeePass is switched to Ukrainian (`View → Change Language`), English otherwise. Restart KeePass after changing the language.
 
 ## Requirements
 
@@ -42,12 +42,12 @@ A detailed guide in Ukrainian is in [INSTALL.md](INSTALL.md).
 
 ## Usage
 
-- **`Tools → Термінал` (Terminal)** opens the plugin window.
-- **Entry context menu → «Підключитися по SSH» (Connect via SSH)** connects to the host in the entry's URL field and adds the session to the sidebar.
+- **`Tools → Terminal`** opens the plugin window.
+- **Entry context menu → «Connect via SSH»** connects to the host in the entry's URL field and adds the session to the sidebar.
   - Accepted: `ssh://host:port`, a bare `host` or `host:port` (e.g. `192.168.88.1`), and `user@host`. The port defaults to 22.
   - An entry with another scheme (`https://`…) or no address is refused, and the plugin asks you to fix the URL.
   - See [Non-standard SSH port](#non-standard-ssh-port) for examples.
-- **Sidebar:** «Додати» (Add) adds the entry selected in KeePass, «Прибрати» (Remove) removes a session. Double-click or Enter connects. Everything about a session comes from its entry:
+- **Sidebar:** «Add» adds the entry selected in KeePass, «Remove» removes a session. Double-click or Enter connects. Everything about a session comes from its entry:
   - **name** — the entry title;
   - **host and port** — the URL field;
   - **sidebar folder** — the entry's group.
@@ -60,15 +60,15 @@ A detailed guide in Ukrainian is in [INSTALL.md](INSTALL.md).
 - **SFTP panel** opens after login. The «SFTP» button on the sidebar shows or hides it.
   - **Navigation:** «↑» up, «⌂» home, «⟳» refresh; also Backspace and F5.
   - **Upload:** the «⇧» button, or drag files and folders from Explorer. Drop onto a folder row to upload into that folder.
-  - **Download:** the «⇩» button, or «Зберегти на ПК…» (Save to PC…) in the context menu.
+  - **Download:** the «⇩» button, or «Save to PC…» in the context menu.
   - **Context menu:** rename (F2), delete (Del), new folder, copy path, chmod.
-  - **«Відкрити / редагувати» (Open / edit):** opens the file in its associated program. When you save it, the plugin offers to upload it back.
-  - **Transfers:** a queue, one transfer at a time. Progress and «Скасувати» (Cancel) are at the bottom of the panel.
-  - **Between servers:** «Копіювати в…» (Copy to…) in the context menu lists the other tabs with a connected SFTP. Files and folders go into that tab's current folder. Dragging from one SFTP panel to another does the same (drop onto a folder row to copy into it). Data streams through your PC, with no temporary files on disk.
-- **Split screen:** «Розділити» (Split) on the sidebar shows two tab panes side by side and moves the current tab to the right.
+  - **«Open / edit»:** opens the file in its associated program. When you save it, the plugin offers to upload it back.
+  - **Transfers:** a queue, one transfer at a time. Progress and «Cancel» are at the bottom of the panel.
+  - **Between servers:** «Copy to…» in the context menu lists the other tabs with a connected SFTP. Files and folders go into that tab's current folder. Dragging from one SFTP panel to another does the same (drop onto a folder row to copy into it). Data streams through your PC, with no temporary files on disk.
+- **Split screen:** «Split» on the sidebar shows two tab panes side by side and moves the current tab to the right.
   - Right-click a tab header to move it to the other pane.
   - New sessions open in the active pane, whose tab is highlighted brighter.
-  - Press «Розділити» again to go back to one pane.
+  - Press «Split» again to go back to one pane.
 
 ## Non-standard SSH port
 
@@ -115,7 +115,7 @@ The SFTP panel width is stored in the KeePass configuration.
 
 - **Drag-and-drop does not work when KeePass runs as administrator.** Windows (UIPI) blocks drags from Explorer into an elevated process, and code cannot get around it.
 - **Virtual files are not accepted.** These are Outlook attachments and files inside a ZIP opened in Explorer. Save them to disk first.
-- **You cannot drag from the SFTP panel into Explorer.** Use «Зберегти на ПК» (Save to PC) instead.
+- **You cannot drag from the SFTP panel into Explorer.** Use «Save to PC» instead.
 - **The terminal and SFTP are two separate SSH connections.** Servers with `MaxSessions=1` or one-time passwords (OTP/2FA) may let only one of them in.
 - **The password stays in memory while connected.** .NET cannot reliably wipe a password string, so it stays in the KeePass process while the connection is open. The plugin never writes it to disk or to a log.
 - **Locking the KeePass database does not close open connections.** New connections are refused until the database is unlocked.
@@ -131,9 +131,9 @@ The SFTP panel width is stored in the KeePass configuration.
 
 ## Manual test checklist
 
-- [ ] The plugin is listed in `Tools → Plugins`, and «Термінал» (Terminal) opens the window.
-- [ ] New host: the fingerprint dialog appears; after «Так» (Yes), reconnecting shows no dialog.
-- [ ] Wrong password: a "wrong login or password" message and a «Перепідключити» (Reconnect) button.
+- [ ] The plugin is listed in `Tools → Plugins`, and «Terminal» opens the window.
+- [ ] New host: the fingerprint dialog appears; after «Yes», reconnecting shows no dialog.
+- [ ] Wrong password: a "wrong login or password" message and a «Reconnect» button.
 - [ ] `mc`, `htop` and `vim` draw correctly; resizing the window resizes the terminal.
 - [ ] Drop a file and a folder on the SFTP list: they upload into the current folder.
 - [ ] Drop onto a folder row: they upload into that folder.

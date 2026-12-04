@@ -48,14 +48,14 @@ namespace KeepassTerminal
             Icon = KeepassTerminalExt.Host.MainWindow.Icon;
 
             var sideTools = Theme.Strip(new ToolStrip());
-            sideTools.Items.Add(new ToolStripButton("Додати", null, (s, e) => AddSelectedEntry())
-                { ToolTipText = "Додати запис, виділений у головному вікні KeePass.\nНазва, адреса й папка беруться із запису (назва, URL, група)." });
-            sideTools.Items.Add(new ToolStripButton("Прибрати", null, (s, e) => DeleteSession()) { ToolTipText = "Прибрати сесію зі списку (запис у KeePass не змінюється)" });
+            sideTools.Items.Add(new ToolStripButton(L.T("Add", "Додати"), null, (s, e) => AddSelectedEntry())
+                { ToolTipText = L.T("Add the entry selected in the KeePass main window.\nName, address and folder come from the entry (title, URL, group).", "Додати запис, виділений у головному вікні KeePass.\nНазва, адреса й папка беруться із запису (назва, URL, група).") });
+            sideTools.Items.Add(new ToolStripButton(L.T("Remove", "Прибрати"), null, (s, e) => DeleteSession()) { ToolTipText = L.T("Remove the session from the list (the KeePass entry is not changed)", "Прибрати сесію зі списку (запис у KeePass не змінюється)") });
             sideTools.Items.Add(new ToolStripSeparator());
             sideTools.Items.Add(new ToolStripButton("SFTP", null, (s, e) => ActiveTab?.ToggleSftp())
-                { ToolTipText = "Показати/сховати SFTP-панель поточної вкладки" });
-            _splitButton = new ToolStripButton("Розділити", null, (s, e) => ToggleSplit())
-                { ToolTipText = "Розділений екран: дві панелі вкладок поруч.\nВкладку можна перенести правою кнопкою по її заголовку." };
+                { ToolTipText = L.T("Show/hide the SFTP panel of the current tab", "Показати/сховати SFTP-панель поточної вкладки") });
+            _splitButton = new ToolStripButton(L.T("Split", "Розділити"), null, (s, e) => ToggleSplit())
+                { ToolTipText = L.T("Split screen: two tab panes side by side.\nRight-click a tab header to move it to the other pane.", "Розділений екран: дві панелі вкладок поруч.\nВкладку можна перенести правою кнопкою по її заголовку.") };
             sideTools.Items.Add(_splitButton);
 
             _tree.NodeMouseDoubleClick += (s, e) => { if (e.Node.Tag is SessionInfo si) Connect(si); };
@@ -137,7 +137,7 @@ namespace KeepassTerminal
                     var node = new TreeNode(s.Resolved ? $"{s.Name}  —  {s.HostPort()}" : s.Name)
                     {
                         Tag = s,
-                        ToolTipText = s.Resolved ? s.HostPort() : "Відкрийте/розблокуйте базу або вкажіть адресу в полі URL запису",
+                        ToolTipText = s.Resolved ? s.HostPort() : L.T("Open/unlock the database, or put an address in the entry's URL field", "Відкрийте/розблокуйте базу або вкажіть адресу в полі URL запису"),
                         ForeColor = s.Resolved ? Theme.Fore : Color.Gray,
                     };
                     nodes.Add(node);
@@ -153,7 +153,7 @@ namespace KeepassTerminal
             try { _store.Save(); return true; }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                MessageBox.Show(this, "Не вдалося зберегти сесії: " + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, L.T("Could not save sessions: ", "Не вдалося зберегти сесії: ") + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
         }
@@ -165,7 +165,7 @@ namespace KeepassTerminal
             var entry = KeepassTerminalExt.Host.MainWindow.GetSelectedEntry(true);
             if (entry == null)
             {
-                MessageBox.Show(this, "Виділіть запис у головному вікні KeePass.", Text);
+                MessageBox.Show(this, L.T("Select an entry in the KeePass main window.", "Виділіть запис у головному вікні KeePass."), Text);
                 return;
             }
             var s = AddEntry(entry);
@@ -206,7 +206,7 @@ namespace KeepassTerminal
         {
             var s = SelectedSession;
             if (s == null) return;
-            if (MessageBox.Show(this, $"Прибрати сесію «{s.Name}» зі списку?\n(Запис у KeePass не змінюється.)", Text,
+            if (MessageBox.Show(this, L.T($"Remove session \"{s.Name}\" from the list?\n(The KeePass entry is not changed.)", $"Прибрати сесію «{s.Name}» зі списку?\n(Запис у KeePass не змінюється.)"), Text,
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             _store.Sessions.Remove(s);
             SaveSessions();
@@ -332,8 +332,8 @@ namespace KeepassTerminal
         {
             var other = tabs == _left ? _right : _left;
             var m = new ContextMenuStrip();
-            m.Items.Add(other == _right ? "Перемістити в праву панель" : "Перемістити в ліву панель", null, (s, e) => MoveTab(t, other));
-            m.Items.Add("Закрити", null, (s, e) => CloseTab(t));
+            m.Items.Add(other == _right ? L.T("Move to right pane", "Перемістити в праву панель") : L.T("Move to left pane", "Перемістити в ліву панель"), null, (s, e) => MoveTab(t, other));
+            m.Items.Add(L.T("Close", "Закрити"), null, (s, e) => CloseTab(t));
             m.Closed += (s, e) => BeginInvokeSafe(m.Dispose);
             m.Show(tabs, at);
         }
@@ -341,7 +341,7 @@ namespace KeepassTerminal
         void CloseTab(TerminalTab t)
         {
             if (t.Sftp.ActiveTransfers > 0
-                && MessageBox.Show(this, $"У вкладці «{t.Text}» йдуть передачі файлів. Перервати й закрити?", Text,
+                && MessageBox.Show(this, L.T($"File transfers are running in tab \"{t.Text}\". Abort them and close?", $"У вкладці «{t.Text}» йдуть передачі файлів. Перервати й закрити?"), Text,
                     MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                 return;
             (t.Parent as TabControl)?.TabPages.Remove(t);
@@ -360,23 +360,23 @@ namespace KeepassTerminal
         public void RefreshStatus()
         {
             var t = ActiveTab;
-            _stHost.Text = t != null ? t.Session.HostPort() : "Немає активної сесії";
+            _stHost.Text = t != null ? t.Session.HostPort() : L.T("No active session", "Немає активної сесії");
             _stTime.Text = t != null && t.State == TabState.Connected ? (DateTime.Now - t.ConnectedAt).ToString(@"hh\:mm\:ss") : "";
             _stState.Text = t?.State switch
             {
-                TabState.Connected => "підключено",
-                TabState.Connecting => "підключення…",
-                TabState.Disconnected => "розірвано",
+                TabState.Connected => L.T("connected", "підключено"),
+                TabState.Connecting => L.T("connecting…", "підключення…"),
+                TabState.Disconnected => L.T("disconnected", "розірвано"),
                 _ => "",
             };
             int transfers = AllTabs.Sum(x => x.Sftp.ActiveTransfers);
-            _stTransfers.Text = transfers > 0 ? $"Передачі: {transfers}" : "";
+            _stTransfers.Text = transfers > 0 ? L.T($"Transfers: {transfers}", $"Передачі: {transfers}") : "";
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             if (!_forceClose && AllTabs.Any(t => t.Sftp.ActiveTransfers > 0)
-                && MessageBox.Show(this, "Йдуть передачі файлів. Перервати й закрити вікно?", Text,
+                && MessageBox.Show(this, L.T("File transfers are running. Abort them and close the window?", "Йдуть передачі файлів. Перервати й закрити вікно?"), Text,
                     MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                 e.Cancel = true;
             base.OnFormClosing(e);
@@ -409,23 +409,32 @@ namespace KeepassTerminal
                     case KnownHosts.Result.Mismatch:
                         var known = _knownHosts.Get(hp)!;
                         MessageBox.Show(this,
-                            $"УВАГА! Ключ хоста {hp} змінився.\n\n" +
-                            $"Збережено: {known.KeyType} SHA256:{known.Fingerprint}\n" +
-                            $"Отримано:  {keyType} SHA256:{fingerprint}\n\n" +
-                            "Це може бути атака «людина посередині». З'єднання заблоковано.\n\n" +
-                            $"Якщо зміна ключа легітимна, видаліть запис «{hp}» у файлі\n{_knownHosts.Path}",
+                            L.T(
+                                $"WARNING! The host key of {hp} has changed.\n\n" +
+                                $"Stored:   {known.KeyType} SHA256:{known.Fingerprint}\n" +
+                                $"Received: {keyType} SHA256:{fingerprint}\n\n" +
+                                "This may be a man-in-the-middle attack. The connection is blocked.\n\n" +
+                                $"If the key change is legitimate, delete the \"{hp}\" record in\n{_knownHosts.Path}",
+                                $"УВАГА! Ключ хоста {hp} змінився.\n\n" +
+                                $"Збережено: {known.KeyType} SHA256:{known.Fingerprint}\n" +
+                                $"Отримано:  {keyType} SHA256:{fingerprint}\n\n" +
+                                "Це може бути атака «людина посередині». З'єднання заблоковано.\n\n" +
+                                $"Якщо зміна ключа легітимна, видаліть запис «{hp}» у файлі\n{_knownHosts.Path}"),
                             Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return false;
                     default:
                         if (MessageBox.Show(this,
-                                $"Невідомий хост {hp}.\n\nКлюч: {keyType}\nSHA256:{fingerprint}\n\n" +
-                                "Звірте відбиток з адміністратором сервера.\nДовіряти цьому ключу і зберегти його?",
+                                L.T(
+                                    $"Unknown host {hp}.\n\nKey: {keyType}\nSHA256:{fingerprint}\n\n" +
+                                    "Check the fingerprint with the server administrator.\nTrust this key and save it?",
+                                    $"Невідомий хост {hp}.\n\nКлюч: {keyType}\nSHA256:{fingerprint}\n\n" +
+                                    "Звірте відбиток з адміністратором сервера.\nДовіряти цьому ключу і зберегти його?"),
                                 Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                             return false;
                         try { _knownHosts.Trust(hp, keyType, fingerprint); }
                         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                         {
-                            MessageBox.Show(this, "Ключ прийнято лише для цього підключення: " + ex.Message, Text);
+                            MessageBox.Show(this, L.T("Key accepted for this connection only: ", "Ключ прийнято лише для цього підключення: ") + ex.Message, Text);
                         }
                         return true;
                 }

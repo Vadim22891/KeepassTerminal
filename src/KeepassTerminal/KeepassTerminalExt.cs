@@ -35,11 +35,11 @@ namespace KeepassTerminal
             switch (t)
             {
                 case PluginMenuType.Main:
-                    var main = new ToolStripMenuItem("Термінал");
+                    var main = new ToolStripMenuItem(L.T("Terminal", "Термінал"));
                     main.Click += (s, e) => ShowForm();
                     return main;
                 case PluginMenuType.Entry:
-                    var entry = new ToolStripMenuItem("Підключитися по SSH");
+                    var entry = new ToolStripMenuItem(L.T("Connect via SSH", "Підключитися по SSH"));
                     entry.Click += (s, e) => ConnectSelectedEntry();
                     return entry;
                 default:

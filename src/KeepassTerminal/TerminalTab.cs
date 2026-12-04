@@ -46,7 +46,7 @@ namespace KeepassTerminal
         readonly WebView2 _web = new WebView2 { Dock = DockStyle.Fill, AllowExternalDrop = false, DefaultBackgroundColor = Color.Black };
         readonly Panel _banner = new Panel { Dock = DockStyle.Top, Height = 28, Visible = false, BackColor = Theme.Panel };
         readonly Label _bannerText = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Theme.Fore, AutoEllipsis = true, Padding = new Padding(6, 0, 0, 0) };
-        readonly LinkLabel _reconnect = new LinkLabel { Dock = DockStyle.Right, Width = 130, Text = "Перепідключити", TextAlign = ContentAlignment.MiddleCenter, LinkColor = Theme.Link, Visible = false };
+        readonly LinkLabel _reconnect = new LinkLabel { Dock = DockStyle.Right, Width = 130, Text = L.T("Reconnect", "Перепідключити"), TextAlign = ContentAlignment.MiddleCenter, LinkColor = Theme.Link, Visible = false };
         readonly List<string> _pendingOutput = new List<string>();
         bool _webReady, _closing, _hostKeyRejected;
         SshClient? _ssh;
@@ -119,7 +119,7 @@ namespace KeepassTerminal
             }
             catch (Exception ex)
             {
-                SetState(State, "Не вдалося запустити WebView2 (потрібен Microsoft Edge WebView2 Runtime): " + ex.Message);
+                SetState(State, L.T("Could not start WebView2 (Microsoft Edge WebView2 Runtime is required): ", "Не вдалося запустити WebView2 (потрібен Microsoft Edge WebView2 Runtime): ") + ex.Message);
                 _banner.Visible = true;
             }
         }
@@ -203,7 +203,7 @@ namespace KeepassTerminal
             var ciShell = CreateConnectionInfo(user, password);
             var ciSftp = CreateConnectionInfo(user, password);
 
-            SetState(TabState.Connecting, $"Підключення до {Session.HostPort()}…");
+            SetState(TabState.Connecting, L.T($"Connecting to {Session.HostPort()}…", $"Підключення до {Session.HostPort()}…"));
             _hostKeyRejected = false;
             uint cols = _cols, rows = _rows;
             try
@@ -244,7 +244,7 @@ namespace KeepassTerminal
             }
             catch (Exception ex)
             {
-                string msg = "Помилка підключення: " + Describe(ex);
+                string msg = L.T("Connection error: ", "Помилка підключення: ") + Describe(ex);
                 SetState(TabState.Disconnected, msg);
                 WriteInfo(msg);
             }
@@ -262,9 +262,9 @@ namespace KeepassTerminal
 
         string Describe(Exception ex) => ex switch
         {
-            _ when _hostKeyRejected => "ключ хоста відхилено.",
-            SshAuthenticationException _ => "невірний логін або пароль.",
-            SshOperationTimeoutException _ => "тайм-аут підключення.",
+            _ when _hostKeyRejected => L.T("host key rejected.", "ключ хоста відхилено."),
+            SshAuthenticationException _ => L.T("wrong login or password.", "невірний логін або пароль."),
+            SshOperationTimeoutException _ => L.T("connection timed out.", "тайм-аут підключення."),
             SocketException se => se.Message,
             _ => ex.Message,
         };
@@ -284,7 +284,7 @@ namespace KeepassTerminal
                     }
                 }
                 catch (Exception) { /* stream closed or connection dropped: reported below */ }
-                _owner.BeginInvokeSafe(() => { if (_shell == shell) OnDisconnected("сеанс завершено."); });
+                _owner.BeginInvokeSafe(() => { if (_shell == shell) OnDisconnected(L.T("session ended.", "сеанс завершено.")); });
             })
             { IsBackground = true, Name = "KeepassTerminal shell reader" };
             t.Start();
@@ -310,8 +310,8 @@ namespace KeepassTerminal
         {
             if (IsDisposed || State == TabState.Disconnected) return;
             DropConnection();
-            SetState(TabState.Disconnected, "Розірвано: " + reason);
-            WriteInfo("Розірвано: " + reason);
+            SetState(TabState.Disconnected, L.T("Disconnected: ", "Розірвано: ") + reason);
+            WriteInfo(L.T("Disconnected: ", "Розірвано: ") + reason);
         }
 
         void DropConnection()
